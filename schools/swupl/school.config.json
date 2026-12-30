@@ -1,0 +1,30 @@
+{
+  "schoolId": "swupl",
+  "schoolName": "西南政法大学",
+  "shortName": "西政",
+  "appName": "小獬",
+  "sealChar": "政",
+  "packageId": "cn.swupl.campusagent",
+  "theme": {
+    "accent": "#B23A2E",
+    "accentDeep": "#8F2D22",
+    "accentSoft": "#FAECE9",
+    "paperBg": "#F3F4F1",
+    "hairline": "#DCDFD9"
+  },
+  "jwxt": {
+    "vendor": "zfsoft",
+    "baseUrl": "https://njwxt.swupl.edu.cn/jwglxt",
+    "allowedDomains": ["*.swupl.edu.cn"],
+    "casLoginUrl": "https://authserver.swupl.edu.cn/authserver/login",
+    "readonlyMode": true
+  },
+  "buildings": [
+    { "alias": "一教", "canonicalName": "博学楼", "roomPrefix": "1" },
+    { "alias": "二教", "canonicalName": "致知楼", "roomPrefix": "2" },
+    { "alias": "三教", "canonicalName": "毓秀楼", "roomPrefix": "3" },
+    { "alias": "四教", "canonicalName": "敬业楼", "roomPrefix": "4" }
+  ],
+  "defaultBuilding": "毓秀楼",
+  "kbDocsDir": "data/kb/docs"
+}

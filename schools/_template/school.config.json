@@ -1,0 +1,28 @@
+{
+  "schoolId": "your-school-id",
+  "schoolName": "示例大学",
+  "shortName": "示大",
+  "appName": "校园助手",
+  "sealChar": "学",
+  "packageId": "edu.example.campusagent",
+  "theme": {
+    "accent": "#B23A2E",
+    "accentDeep": "#8F2D22",
+    "accentSoft": "#FAECE9",
+    "paperBg": "#F3F4F1",
+    "hairline": "#DCDFD9"
+  },
+  "jwxt": {
+    "vendor": "zfsoft",
+    "baseUrl": "https://jwxt.example.edu.cn/jwglxt",
+    "allowedDomains": ["*.example.edu.cn"],
+    "casLoginUrl": "https://auth.example.edu.cn/authserver/login",
+    "readonlyMode": true
+  },
+  "buildings": [
+    { "alias": "一教", "canonicalName": "第一教学楼", "roomPrefix": "1" },
+    { "alias": "二教", "canonicalName": "第二教学楼", "roomPrefix": "2" }
+  ],
+  "defaultBuilding": "第一教学楼",
+  "kbDocsDir": "schools/your-school-id/docs"
+}

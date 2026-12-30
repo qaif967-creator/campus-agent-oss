@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>小獬 · 视频动效素材卡（60fps 录屏专用）</title>
+<style>
+  :root {
+    --paper: #F3F4F1;
+    --paper-deep: #E5E7E1;
+    --card: #FFFFFF;
+    --ink: #181A1C;
+    --muted: #5F6662;
+    --hairline: #DCDFD9;
+    --vermilion: #B23A2E;
+    --vermilion-deep: #8F2D22;
+    --vermilion-soft: #FAECE9;
+    --green: #2B6E4E;
+    --green-soft: #E8F3ED;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: #141618;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    gap: 16px;
+  }
+
+  .toolbar {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+    background: rgba(255,255,255,0.08);
+    padding: 10px 16px;
+    border-radius: 999px;
+    backdrop-filter: blur(10px);
+  }
+  .toolbar button {
+    border: none;
+    background: rgba(255,255,255,0.12);
+    color: #F3F4F1;
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .toolbar button:hover { background: rgba(255,255,255,0.22); }
+  .toolbar button.active { background: var(--vermilion); color: #fff; font-weight: 600; }
+
+  /* 9:16 竖屏画布（小红书/抖音） */
+  .stage {
+    width: 405px;
+    height: 720px;
+    background: radial-gradient(circle at 20% 15%, #FAFBF8 0%, var(--paper) 55%, var(--paper-deep) 100%);
+    border-radius: 28px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.45);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 36px 28px;
+  }
+  .stage.landscape {
+    width: 960px;
+    height: 540px;
+    padding: 44px 72px;
+  }
+
+  /* 纸面细网格纹理 */
+  .stage::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: linear-gradient(rgba(24,26,28,0.025) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(24,26,28,0.025) 1px, transparent 1px);
+    background-size: 32px 32px;
+    pointer-events: none;
+  }
+
+  .scene {
+    display: none;
+    position: relative;
+    z-index: 2;
+    width: 100%;
+  }
+  .scene.active { display: flex; flex-direction: column; gap: 20px; }
+
+  /* 动效 */
+  @keyframes riseIn {
+    from { opacity: 0; transform: translateY(22px) scale(0.97); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes sealStamp {
+    0%   { opacity: 0; transform: scale(1.65) rotate(-8deg); }
+    65%  { opacity: 1; transform: scale(0.95) rotate(1deg); }
+    100% { opacity: 1; transform: scale(1) rotate(0deg); }
+  }
+
+  .anim-1 { animation: riseIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both; }
+  .anim-2 { animation: riseIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.35s both; }
+  .anim-3 { animation: riseIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.6s both; }
+  .anim-4 { animation: riseIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.85s both; }
+
+  /* Scene 1: 片头印章 */
+  .seal-big {
+    width: 84px;
+    height: 84px;
+    background: var(--vermilion);
+    color: #fff;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: "Songti SC", "SimSun", "Noto Serif SC", serif;
+    font-size: 46px;
+    font-weight: 700;
+    box-shadow: 0 14px 32px rgba(178, 58, 46, 0.28);
+    animation: sealStamp 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
+  }
+  .hero-title {
+    font-family: "Songti SC", "SimSun", "Noto Serif SC", serif;
+    font-size: 38px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    line-height: 1.2;
+  }
+  .hero-sub {
+    font-size: 16px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+  .pill-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--card);
+    border: 1px solid var(--hairline);
+    color: var(--ink);
+  }
+  .pill.red {
+    background: var(--vermilion-soft);
+    border-color: rgba(178,58,46,0.22);
+    color: var(--vermilion);
+  }
+
+  /* Scene 2: 三层隐私红线卡 */
+  .section-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--vermilion);
+    letter-spacing: 0.5px;
+  }
+  .kicker-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    background: var(--vermilion);
+  }
+  .section-h2 {
+    font-family: "Songti SC", "SimSun", "Noto Serif SC", serif;
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--hairline);
+    border-radius: 16px;
+    padding: 18px 20px;
+    box-shadow: 0 8px 24px rgba(24,26,28,0.04);
+  }
+  .card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+  .card-title { font-size: 16px; font-weight: 700; }
+  .badge {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 6px;
+  }
+  .badge.local { background: var(--green-soft); color: var(--green); }
+  .badge.redline { background: var(--vermilion-soft); color: var(--vermilion); }
+  .card-desc { font-size: 13.5px; color: var(--muted); line-height: 1.55; }
+
+  /* Scene 3: 开源结尾卡 */
+  .repo-box {
+    background: #1B1E21;
+    color: #F3F4F1;
+    border-radius: 16px;
+    padding: 18px 20px;
+    font-family: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+    font-size: 14px;
+    line-height: 1.7;
+    box-shadow: 0 14px 36px rgba(0,0,0,0.18);
+  }
+  .repo-box .accent { color: #F08A7E; }
+  .repo-box .dim { color: #8D9691; }
+
+  .hint {
+    color: rgba(255,255,255,0.55);
+    font-size: 12px;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <button class="active" onclick="showScene(1, this)">1. 片头印章（00:00–00:05）</button>
+  <button onclick="showScene(2, this)">2. 隐私红线架构（00:05–00:14）</button>
+  <button onclick="showScene(3, this)">3. 开源招募结尾（00:53–01:00）</button>
+  <button onclick="replay()">↻ 重播当前动效</button>
+  <button onclick="toggleRatio(this)">切换 16:9 横屏</button>
+</div>
+
+<div class="stage" id="stage">
+  <!-- Scene 1 -->
+  <div class="scene active" id="scene-1">
+    <div class="seal-big">政</div>
+    <div class="hero-title anim-1">小獬 · Campus Agent</div>
+    <div class="hero-sub anim-2">
+      零代码基础、借助 AI 打造的<br/>
+      极简开源校园学业助理
+    </div>
+    <div class="pill-row anim-3">
+      <span class="pill red">MIT 彻底开源</span>
+      <span class="pill">Local-First 隐私优先</span>
+      <span class="pill">15 分钟适配本校</span>
+    </div>
+  </div>
+
+  <!-- Scene 2 -->
+  <div class="scene" id="scene-2">
+    <div class="section-kicker anim-1"><span class="kicker-dot"></span>隐私与合规设计</div>
+    <div class="section-h2 anim-1">为什么敢放心用？<br/>三条写死在代码里的红线</div>
+
+    <div class="card anim-2">
+      <div class="card-top">
+        <span class="card-title">1. 个人数据 100% 留手机本地</span>
+        <span class="badge local">绝不上云</span>
+      </div>
+      <div class="card-desc">教务密码、Cookie、课表与成绩只存本机安全区，云端零个人表。</div>
+    </div>
+
+    <div class="card anim-3">
+      <div class="card-top">
+        <span class="card-title">2. 严守只读边界</span>
+        <span class="badge redline">绝不代抢课</span>
+      </div>
+      <div class="card-desc">不破解验证码/滑块，不代提交选课与学籍操作，安全合规零风险。</div>
+    </div>
+
+    <div class="card anim-4">
+      <div class="card-top">
+        <span class="card-title">3. 公开资料 + BYO-API 脱敏问答</span>
+        <span class="badge local">可控透明</span>
+      </div>
+      <div class="card-desc">支持接任意大模型接口，个人数据经脱敏后仅用于当次问答，用完即弃。</div>
+    </div>
+  </div>
+
+  <!-- Scene 3 -->
+  <div class="scene" id="scene-3">
+    <div class="section-kicker anim-1"><span class="kicker-dot"></span>OPEN SOURCE · MIT LICENSE</div>
+    <div class="section-h2 anim-1">让每一所高校，都有<br/>自己的极简校园助手</div>
+
+    <div class="repo-box anim-2">
+      <div class="dim"># 15 分钟接入你们学校</div>
+      <div><span class="accent">schools/</span></div>
+      <div>&nbsp;&nbsp;├── swupl/ <span class="dim"># 西南政法大学（已跑通）</span></div>
+      <div>&nbsp;&nbsp;└── _template/ <span class="dim"># 复制即可适配本校</span></div>
+    </div>
+
+    <div class="pill-row anim-3">
+      <span class="pill red">GitHub 搜索：campus-agent</span>
+      <span class="pill">评论区留下你的学校</span>
+    </div>
+  </div>
+</div>
+
+<div class="hint">录屏提示：用 OBS / FocuSee / 剪映只框选中间卡片区域（60fps），点击上方「重播当前动效」即可直接录成高质感转场素材。</div>
+
+<script>
+  let current = 1;
+  function showScene(idx, btn) {
+    current = idx;
+    document.querySelectorAll('.toolbar button').forEach((b, i) => {
+      if (i < 3) b.classList.toggle('active', i === idx - 1);
+    });
+    document.querySelectorAll('.scene').forEach((s, i) => {
+      s.classList.remove('active');
+      if (i === idx - 1) {
+        void s.offsetWidth;
+        s.classList.add('active');
+      }
+    });
+  }
+  function replay() {
+    const s = document.getElementById('scene-' + current);
+    s.classList.remove('active');
+    void s.offsetWidth;
+    s.classList.add('active');
+  }
+  function toggleRatio(btn) {
+    const st = document.getElementById('stage');
+    const isLand = st.classList.toggle('landscape');
+    btn.textContent = isLand ? '切换 9:16 竖屏' : '切换 16:9 横屏';
+  }
+</script>
+</body>
+</html>
